@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  traefik:
+    image: traefik:v2.10
+    command:
+      - --providers.docker=true
+      - --entrypoints.web.address=:80
+      - --api.insecure=true
+    ports:
+      - "80:80"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./traefik/traefik.yml:/traefik.yml:ro
+    restart: unless-stopped
+
+  service1:
+    build: ./service1
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.service1.rule=Host(`service1.test.com`)"
+      - "traefik.http.services.service1.loadbalancer.server.port=3000"
+    restart: unless-stopped
+
+  service2:
+    build: ./service2
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.service2.rule=Host(`service2.test.com`)"
+      - "traefik.http.services.service2.loadbalancer.server.port=4000"
+    restart: unless-stopped
